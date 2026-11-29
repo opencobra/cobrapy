@@ -77,11 +77,12 @@ def geometric_fba(
         add_pfba(model)  # Minimize the solution space to a convex hull.
         model.optimize(raise_error=raise_error)
         fva_sol = flux_variability_analysis(model, processes=processes)
-        mean_flux = (fva_sol["maximum"] + fva_sol["minimum"]).abs() / 2
+        mean_flux = (fva_sol["maximum"] + fva_sol["minimum"]) / 2
+        half_width = (fva_sol["maximum"] - fva_sol["minimum"]).abs() / 2
 
         # Set the gFBA constraints.
         for rxn in model.reactions:
-            var = prob.Variable("geometric_fba_" + rxn.id, lb=0, ub=mean_flux[rxn.id])
+            var = prob.Variable("geometric_fba_" + rxn.id, lb=0, ub=half_width[rxn.id])
             upper_const = prob.Constraint(
                 rxn.flux_expression - var,
                 ub=mean_flux[rxn.id],
@@ -89,7 +90,7 @@ def geometric_fba(
             )
             lower_const = prob.Constraint(
                 rxn.flux_expression + var,
-                lb=fva_sol.at[rxn.id, "minimum"],
+                lb=mean_flux[rxn.id],
                 name="geometric_fba_lower_const_" + rxn.id,
             )
             updating_vars_cons.append((rxn.id, var, upper_const, lower_const))
@@ -103,7 +104,8 @@ def geometric_fba(
         # Update loop variables.
         sol = model.optimize(raise_error=raise_error)
         fva_sol = flux_variability_analysis(model, processes=processes)
-        mean_flux = (fva_sol["maximum"] + fva_sol["minimum"]).abs() / 2
+        mean_flux = (fva_sol["maximum"] + fva_sol["minimum"]) / 2
+        half_width = (fva_sol["maximum"] - fva_sol["minimum"]).abs() / 2
         delta = (fva_sol["maximum"] - fva_sol["minimum"]).max()
         count = 1
         logger.debug(f"Iteration: {count}; delta: {delta}; status: {sol.status}.")
@@ -111,13 +113,14 @@ def geometric_fba(
         # Following iterations that minimize the distance below threshold.
         while delta > epsilon and count < max_tries:
             for rxn_id, var, u_c, l_c in updating_vars_cons:
-                var.ub = mean_flux[rxn_id]
+                var.ub = half_width[rxn_id]
                 u_c.ub = mean_flux[rxn_id]
-                l_c.lb = fva_sol.at[rxn_id, "minimum"]
+                l_c.lb = mean_flux[rxn_id]
             # Update loop variables.
             sol = model.optimize(raise_error=raise_error)
             fva_sol = flux_variability_analysis(model, processes=processes)
-            mean_flux = (fva_sol["maximum"] + fva_sol["minimum"]).abs() / 2
+            mean_flux = (fva_sol["maximum"] + fva_sol["minimum"]) / 2
+            half_width = (fva_sol["maximum"] - fva_sol["minimum"]).abs() / 2
             delta = (fva_sol["maximum"] - fva_sol["minimum"]).max()
             count += 1
             logger.debug(f"Iteration: {count}; delta: {delta}; status: {sol.status}.")
