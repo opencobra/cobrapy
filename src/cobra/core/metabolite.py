@@ -180,11 +180,15 @@ class Metabolite(Species):
             Weight of formula, based on the weight and count of elements. Can be int if
             the formula weight is a whole number, but unlikely.
         """
+        elements = self.elements
+        if elements is None:
+            # the formula could not be parsed, ``elements`` has already warned
+            return None
         try:
             return sum(
                 [
                     count * elements_and_molecular_weights[element]
-                    for element, count in self.elements.items()
+                    for element, count in elements.items()
                 ]
             )
         except KeyError as e:
