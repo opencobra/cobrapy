@@ -84,3 +84,11 @@ def test_reaction_bounds_json(data_directory: Path, tmp_path: Path) -> None:
     path_to_JSON_inf_file = data_directory.joinpath("JSON_with_inf_bounds.json")
     model_json_inf = cio.load_json_model(path_to_JSON_inf_file)
     assert model_json_inf.reactions[0].upper_bound == float("inf")
+
+
+def test_objective_direction_json(model: Model, tmp_path: Path) -> None:
+    """Test that a minimization objective survives a JSON round trip."""
+    model.objective_direction = "min"
+    path = tmp_path / "model.json"
+    cio.save_json_model(model, path)
+    assert cio.load_json_model(path).objective_direction == "min"
