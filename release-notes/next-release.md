@@ -17,6 +17,7 @@
 - `write_sbml_model` no longer fails with a libSBML `TypeError` when reaction bounds or stoichiometries are numpy scalars.
 - gene ids containing characters such as `@`, `+`, `*` or `#` are now parsed correctly in GPRs, so reactions using them can be copied (#1448)
 - adding a reaction that already belongs to another model copies it, so changing the new reaction no longer changes the source model (#1456)
+- `write_sbml_model` now keeps every SBO term of an object. SBML's `sboTerm` attribute holds one term, so the others are written as annotation CVTerms; before, all but the first were dropped (#1454)
 
 ## Other
 
