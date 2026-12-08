@@ -1878,8 +1878,8 @@ def _sbase_annotations(sbase: libsbml.SBase, annotation: dict) -> None:
             sbo_term = data[0][1]
             _check(sbase.setSBOTerm(sbo_term), f"Setting SBOTerm: {sbo_term}")
 
-            # FIXME: sbo should also be written as CVTerm
-            continue
+            # sboTerm holds a single term, so write any others as CVTerms
+            provider, data = "sbo", data[1:]
 
         for item in data:
             qualifier_str, entity = item[0], item[1]

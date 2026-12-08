@@ -746,6 +746,29 @@ def test_smbl_with_notes(data_directory: Path, tmp_path: Path) -> None:
         )
 
 
+def test_multiple_sbo_terms_roundtrip(tmp_path: Path) -> None:
+    """Test that every SBO term survives writing and reading SBML.
+
+    Parameters
+    ----------
+    tmp_path: Path
+        Directory to use for temporary data.
+    """
+    sbo_terms = ["SBO:0000176", "SBO:0000200", "SBO:0000185"]
+    model = Model("sbo_model")
+    met = cobra.Metabolite("no3_c", compartment="c")
+    reaction = cobra.Reaction("NTR3B")
+    reaction.add_metabolites({met: -1})
+    reaction.annotation["sbo"] = list(sbo_terms)
+    model.add_reactions([reaction])
+
+    sbml_path = tmp_path / "sbo.xml"
+    write_sbml_model(model, str(sbml_path))
+    model2 = read_sbml_model(str(sbml_path))
+
+    assert model2.reactions.NTR3B.annotation["sbo"] == sbo_terms
+
+
 def test_stable_gprs(data_directory: Path, tmp_path: Path) -> None:
     """Test that GPRs are written correctly after manual changes.
 
