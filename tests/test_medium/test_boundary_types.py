@@ -61,6 +61,13 @@ def test_no_names_or_boundary_reactions(empty_model: Model) -> None:
         find_external_compartment(empty_model)
 
 
+def test_find_external_compartment_declared_empty() -> None:
+    """Test external compartment discovery on a model with declared compartments."""
+    model = Model("declared_only")
+    model.compartments = {"c": "cytosol", "e": "extracellular"}
+    assert find_external_compartment(model) == "e"
+
+
 def test_find_boundary_types_exchange(model: Model) -> None:
     """Test boundary type identification for exchanges."""
     ex = model.exchanges

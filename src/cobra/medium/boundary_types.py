@@ -57,10 +57,15 @@ def find_external_compartment(model: "Model") -> str:
     else:
         most = None
     like_external = compartment_shortlist["e"] + ["e"]
+    compartments = list(
+        dict.fromkeys(
+            m.compartment for m in model.metabolites if m.compartment is not None
+        )
+    ) or list(model.compartments)
     matches = pd.Series(
-        [co in like_external for co in model.compartments],
+        [co in like_external for co in compartments],
         dtype=bool,
-        index=model.compartments,
+        index=compartments,
     )
 
     if matches.sum() == 1:
