@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 import pytest
 
-from cobra.util import create_stoichiometric_matrix
+from cobra.util import create_stoichiometric_matrix, nullspace
 
 
 if TYPE_CHECKING:
@@ -40,3 +40,14 @@ def test_sparse_matrix(model: "Model") -> None:
         S = create_stoichiometric_matrix(model, array_type=sparse_type)
         mass_balance = S.dot(solution.fluxes)
         assert np.allclose(mass_balance, 0)
+
+
+@pytest.mark.parametrize("shape", [(0, 3), (3, 0), (0, 0)])
+def test_nullspace_empty_dimensions(shape: tuple) -> None:
+    """An empty constraint matrix leaves every column direction free."""
+    matrix = np.empty(shape)
+    basis = nullspace(matrix)
+    n = shape[1]
+    assert basis.shape == (n, n)
+    np.testing.assert_allclose(basis.T @ basis, np.eye(n))
+    np.testing.assert_allclose(matrix @ basis, np.zeros(shape))

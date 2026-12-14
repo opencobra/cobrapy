@@ -129,6 +129,8 @@ def nullspace(A: np.ndarray, atol: float = 1e-13, rtol: float = 0.0) -> np.ndarr
     """
     A = np.atleast_2d(A)
     _, s, vh = np.linalg.svd(A)
+    if not s.size:
+        return vh.conj().T
     tol = max(atol, rtol * s[0])
     nnz = (s >= tol).sum()
     ns = vh[nnz:].conj().T
