@@ -17,6 +17,7 @@
 - `write_sbml_model` no longer fails with a libSBML `TypeError` when reaction bounds or stoichiometries are numpy scalars.
 - gene ids containing characters such as `@`, `+`, `*` or `#` are now parsed correctly in GPRs, so reactions using them can be copied (#1448)
 - adding a reaction that already belongs to another model copies it, so changing the new reaction no longer changes the source model (#1456)
+- `Model.optimize` no longer reports the objective value of the previous solve when the new problem is infeasible; `Solution.objective_value` is `nan` then (#1498)
 
 ## Other
 
