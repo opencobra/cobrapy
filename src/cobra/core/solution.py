@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Iterable, Optional
 
 import numpy as np
 import pandas as pd
-from optlang.interface import OPTIMAL
+from optlang.interface import INFEASIBLE, OPTIMAL
 
 from ..util.solver import check_solver_status
 
@@ -202,8 +202,12 @@ def get_solution(
         for i, met in enumerate(metabolites):
             met_index.append(met.id)
             shadow[i] = constr_duals[met.id]
+    # The solver keeps the objective of its previous solve when this one is infeasible.
+    objective_value = (
+        np.nan if model.solver.status == INFEASIBLE else model.solver.objective.value
+    )
     return Solution(
-        objective_value=model.solver.objective.value,
+        objective_value=objective_value,
         status=model.solver.status,
         fluxes=pd.Series(index=rxn_index, data=fluxes, name="fluxes"),
         reduced_costs=pd.Series(index=rxn_index, data=reduced, name="reduced_costs"),
