@@ -140,6 +140,50 @@ def test_compartments(model: Model) -> None:
     assert model.compartments == {"c": "cytosol", "e": ""}
 
 
+def test_compartments_declared_before_metabolites() -> None:
+    """Test that compartments set on a model are returned before metabolites exist."""
+    model = Model("empty_compartments")
+    model.compartments = {"a": "first compartment", "b": "second compartment"}
+    assert model.compartments == {
+        "a": "first compartment",
+        "b": "second compartment",
+    }
+
+    # Mutating the returned dictionary must not mutate internal state.
+    returned = model.compartments
+    returned["z"] = "transient"
+    assert "z" not in model.compartments
+
+    # Adding a metabolite in a declared compartment keeps all declared compartments.
+    model.add_metabolites([Metabolite("X", "mystery", compartment="b")])
+    assert model.compartments == {
+        "a": "first compartment",
+        "b": "second compartment",
+    }
+
+    # Adding a metabolite in an undeclared compartment surfaces it with empty name.
+    model.add_metabolites([Metabolite("Y", "mystery", compartment="c")])
+    assert model.compartments == {
+        "a": "first compartment",
+        "b": "second compartment",
+        "c": "",
+    }
+
+    # Updating compartments updates descriptions while preserving existing entries.
+    model.compartments = {"c": "third compartment"}
+    assert model.compartments == {
+        "a": "first compartment",
+        "b": "second compartment",
+        "c": "third compartment",
+    }
+
+    # Copying the model isolates declared compartments between original and copy.
+    copied = model.copy()
+    copied.compartments = {"d": "fourth compartment"}
+    assert "d" in copied.compartments
+    assert "d" not in model.compartments
+
+
 def test_model_remove_reaction(model: Model) -> None:
     """Test remove_reactions() to remove reaction(s).
 

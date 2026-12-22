@@ -223,20 +223,20 @@ class Model(Object):
 
     @property
     def compartments(self) -> Dict:
-        """Return all metabolites' compartments.
+        """Return all model and metabolite compartments.
 
         Returns
         -------
         dict
-            A dictionary of metabolite compartments, where the keys are the short
+            A dictionary of model compartments, where the keys are the short
             version (one letter version) of the compartments, and the values are the
             full names (if they exist).
         """
-        return {
-            met.compartment: self._compartments.get(met.compartment, "")
-            for met in self.metabolites
-            if met.compartment is not None
-        }
+        compartments = dict(self._compartments)
+        for met in self.metabolites:
+            if met.compartment is not None and met.compartment not in compartments:
+                compartments[met.compartment] = ""
+        return compartments
 
     @compartments.setter
     def compartments(self, value: Dict) -> None:
@@ -389,12 +389,14 @@ class Model(Object):
             "notes",
             "annotation",
             "groups",
+            "_compartments",
         }
         for attr in self.__dict__:
             if attr not in do_not_copy_by_ref:
                 new.__dict__[attr] = self.__dict__[attr]
         new.notes = deepcopy(self.notes)
         new.annotation = deepcopy(self.annotation)
+        new._compartments = self._compartments.copy()
 
         new.metabolites = DictList()
         do_not_copy_by_ref = {"_reaction", "_model"}
