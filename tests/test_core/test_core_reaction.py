@@ -1,7 +1,8 @@
 """Test functions of cobra.core.reaction ."""
 
+import operator
 import warnings
-from typing import Iterable, Tuple
+from typing import Callable, Iterable, Tuple
 
 import numpy as np
 import pytest
@@ -538,6 +539,17 @@ def test_sub(model: Model) -> None:
     new = model.reactions.PGI - model.reactions.EX_h2o_e
     assert new._model is not model
     assert len(new.metabolites) == 3
+
+
+@pytest.mark.parametrize(
+    "operation", [operator.add, operator.iadd, operator.sub, operator.isub]
+)
+def test_arithmetic_deprecated(model: Model, operation: Callable) -> None:
+    """Test that reaction arithmetic warns once, at the caller, about #1433."""
+    with pytest.warns(DeprecationWarning, match="issues/1433") as record:
+        operation(model.reactions.PGI, model.reactions.EX_h2o_e)
+    deprecations = [w for w in record if issubclass(w.category, DeprecationWarning)]
+    assert [w.filename for w in deprecations] == [__file__]
 
 
 def test_removal_from_model_retains_bounds(model: Model) -> None:

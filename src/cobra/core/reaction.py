@@ -57,6 +57,13 @@ _reversible_arrow_finder = re.compile("<(-+|=+)>")
 _forward_arrow_finder = re.compile("(-+|=+)>")
 _reverse_arrow_finder = re.compile("<(-+|=+)")
 
+_ARITHMETIC_DEPRECATION = (
+    "Adding or subtracting reactions with +, +=, - or -= is deprecated and will be "
+    "removed in a future release, because it ignores the direction of the reactions "
+    "(see https://github.com/opencobra/cobrapy/issues/1433). Use "
+    "Reaction.add_metabolites or Reaction.subtract_metabolites instead."
+)
+
 
 class Reaction(Object):
     """Define the cobra.Reaction class.
@@ -961,11 +968,12 @@ class Reaction(Object):
         Reaction - new reaction with the added properties.
 
         """
+        warn(_ARITHMETIC_DEPRECATION, DeprecationWarning, stacklevel=2)
         new_reaction = self.copy()
         if other == 0:
             return new_reaction
         else:
-            new_reaction += other
+            new_reaction._add_reaction(other)
 
         return new_reaction
 
@@ -990,6 +998,11 @@ class Reaction(Object):
         -------
         Reaction - original reaction (self) with the added properties.
         """
+        warn(_ARITHMETIC_DEPRECATION, DeprecationWarning, stacklevel=2)
+        return self._add_reaction(other)
+
+    def _add_reaction(self, other: "Reaction") -> "Reaction":
+        """Add the metabolites and gene reaction rule of other to self in place."""
         self.add_metabolites(other._metabolites, combine=True)
         rule1 = self.gene_reaction_rule.strip()
         rule2 = other.gene_reaction_rule.strip()
@@ -1022,8 +1035,9 @@ class Reaction(Object):
         -------
         Reaction - new reaction with the added properties.
         """
+        warn(_ARITHMETIC_DEPRECATION, DeprecationWarning, stacklevel=2)
         new = self.copy()
-        new -= other
+        new.subtract_metabolites(other._metabolites, combine=True)
         return new
 
     def __isub__(self, other: "Reaction") -> "Reaction":
@@ -1045,6 +1059,7 @@ class Reaction(Object):
         -------
         Reaction - self with the subtracted metabolites.
         """
+        warn(_ARITHMETIC_DEPRECATION, DeprecationWarning, stacklevel=2)
         self.subtract_metabolites(other._metabolites, combine=True)
         return self
 
