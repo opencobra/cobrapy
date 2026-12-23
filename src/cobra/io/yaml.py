@@ -108,7 +108,7 @@ def from_yaml(document: str) -> "Model":
 
 
 def save_yaml_model(
-    model: "Model", filename: str, sort: bool = False, **kwargs: Any
+    model: "Model", filename: Union[str, Path], sort: bool = False, **kwargs: Any
 ) -> None:
     """Write the cobra model to a file in YAML format.
 
@@ -133,8 +133,8 @@ def save_yaml_model(
     """
     obj = model_to_dict(model, sort=sort)
     obj["version"] = YAML_SPEC
-    if isinstance(filename, str):
-        with io.open(filename, "w") as file_handle:
+    if isinstance(filename, (str, Path)):
+        with io.open(filename, "w", encoding="utf-8") as file_handle:
             yaml.dump(obj, file_handle, **kwargs)
     else:
         yaml.dump(obj, filename, **kwargs)
@@ -160,7 +160,7 @@ def load_yaml_model(filename: Union[str, Path]) -> "Model":
 
     """
     if isinstance(filename, (str, Path)):
-        with io.open(filename, "r") as file_handle:
+        with io.open(filename, "r", encoding="utf-8") as file_handle:
             return model_from_dict(yaml.load(file_handle))
     else:
         return model_from_dict(yaml.load(filename))

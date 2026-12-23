@@ -84,3 +84,12 @@ def test_reaction_bounds_json(data_directory: Path, tmp_path: Path) -> None:
     path_to_JSON_inf_file = data_directory.joinpath("JSON_with_inf_bounds.json")
     model_json_inf = cio.load_json_model(path_to_JSON_inf_file)
     assert model_json_inf.reactions[0].upper_bound == float("inf")
+
+
+@pytest.mark.parametrize("path_type", [str, Path])
+def test_json_file_is_utf8(tmp_path: Path, path_type: Callable) -> None:
+    """Test that JSON files are UTF-8 regardless of the platform encoding."""
+    path = tmp_path / "model.json"
+    cio.save_json_model(Model("m", name="Mtpα"), path_type(path), ensure_ascii=False)
+    assert "Mtpα" in path.read_text(encoding="utf-8")
+    assert cio.load_json_model(path_type(path)).name == "Mtpα"
