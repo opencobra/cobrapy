@@ -32,3 +32,12 @@ def test_save_yaml_model(tmp_path: Path, mini_model: Model) -> None:
     dict_to_json = json.dumps(yaml_to_dict)
     loaded = json.loads(dict_to_json)
     assert jsonschema.validate(loaded, cio.json.json_schema)
+
+
+@pytest.mark.parametrize("path_type", [str, Path])
+def test_yaml_file_is_utf8(tmp_path: Path, path_type: Callable) -> None:
+    """Test that YAML files are UTF-8 regardless of the platform encoding."""
+    path = tmp_path / "model.yml"
+    cio.save_yaml_model(Model("m", name="Mtpα"), path_type(path))
+    assert "Mtpα" in path.read_text(encoding="utf-8")
+    assert cio.load_yaml_model(path_type(path)).name == "Mtpα"

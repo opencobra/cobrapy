@@ -116,7 +116,7 @@ def save_json_model(
     dump_opts.update(**kwargs)
 
     if isinstance(filename, (str, Path)):
-        with open(filename, "w") as file_handle:
+        with open(filename, "w", encoding="utf-8") as file_handle:
             json.dump(obj, file_handle, **dump_opts)
     else:
         json.dump(obj, filename, **dump_opts)
@@ -142,7 +142,7 @@ def load_json_model(filename: Union[str, Path, IO]) -> "Model":
 
     """
     if isinstance(filename, (str, Path)):
-        with open(filename, "r") as file_handle:
+        with open(filename, "r", encoding="utf-8") as file_handle:
             return model_from_dict(json.load(file_handle))
     else:
         return model_from_dict(json.load(filename))
