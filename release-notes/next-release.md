@@ -4,6 +4,8 @@
 
 ## Fixes
 
+- Handle missing lower and upper variable bounds in `constraint_matrices`.
+
 ## Other
 
 ## Deprecated features

@@ -232,7 +232,15 @@ def constraint_matrices(
             inequality_rows.append(coefs)
             inequality_bounds.append([lb, ub])
 
-    var_bounds = np.array([[v.lb, v.ub] for v in model.variables])
+    var_bounds = np.array(
+        [
+            [
+                -np.inf if v.lb is None else v.lb,
+                np.inf if v.ub is None else v.ub,
+            ]
+            for v in model.variables
+        ]
+    ).reshape(-1, 2)
     fixed = var_bounds[:, 1] - var_bounds[:, 0] < zero_tol
 
     results = Problem(
