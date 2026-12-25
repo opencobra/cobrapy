@@ -1088,3 +1088,26 @@ def test_gpr_serialization_backwards_compatibility(model: Model) -> None:
     rxn = Reaction("test")
     rxn.__setstate__(state)
     assert isinstance(rxn.gpr, GPR)
+
+
+def test_update_genes_from_gpr_without_model_preserves_gene_identity() -> None:
+    """Updating GPR on a detached reaction reuses retained Gene objects."""
+    import ast
+
+    rxn1 = Reaction("rxn1")
+    rxn1.gene_reaction_rule = "(A and B) or C"
+    genes_abc = rxn1.genes
+    gene_c = next(g for g in genes_abc if g.id == "C")
+    rxn1.gene_reaction_rule = "A and B"
+    genes_ab = rxn1.genes
+    assert genes_ab.issubset(genes_abc)
+    for g in genes_ab:
+        assert rxn1 in g.reactions
+    assert rxn1 not in gene_c.reactions
+
+    rxn2 = Reaction("rxn2")
+    rxn2.gene_reaction_rule = "(A and B) or C"
+    genes_abc_2 = rxn2.genes
+    sub_op = rxn2.gpr.body.values[0]
+    rxn2.gpr = GPR(ast.Expression(sub_op))
+    assert rxn2.genes.issubset(genes_abc_2)

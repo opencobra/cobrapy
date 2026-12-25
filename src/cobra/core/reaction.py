@@ -582,7 +582,9 @@ class Reaction(Object):
         old_genes = self._genes.copy()
         new_genes = set()
         if self._model is None:
-            self._genes = {Gene(i) for i in new_gene_names}
+            old_genes_by_id = {g.id: g for g in old_genes}
+            self._genes = {old_genes_by_id.get(i, Gene(i)) for i in new_gene_names}
+            new_genes = self._genes.copy()
         else:
             model_genes = self._model.genes
             self._genes = set()
