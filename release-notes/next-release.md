@@ -4,6 +4,8 @@
 
 ## Fixes
 
+- `nullspace` now returns a basis for matrices with zero rows or columns instead of raising `IndexError`.
+
 ## Other
 
 ## Deprecated features
