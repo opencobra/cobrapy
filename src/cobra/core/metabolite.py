@@ -171,20 +171,24 @@ class Metabolite(Species):
         )
 
     @property
-    def formula_weight(self) -> Union[int, float]:
+    def formula_weight(self) -> Optional[Union[int, float]]:
         """Calculate the formula weight.
 
         Returns
         ------
         float, int
             Weight of formula, based on the weight and count of elements. Can be int if
-            the formula weight is a whole number, but unlikely.
+            the formula weight is a whole number, but unlikely. Returns None if
+            the formula cannot be parsed or an element is unknown.
         """
+        elements = self.elements
+        if elements is None:
+            return None
         try:
             return sum(
                 [
                     count * elements_and_molecular_weights[element]
-                    for element, count in self.elements.items()
+                    for element, count in elements.items()
                 ]
             )
         except KeyError as e:
