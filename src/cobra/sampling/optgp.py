@@ -221,7 +221,11 @@ def _sample_chain(args: Tuple[int, int]) -> Tuple[int, OptGPSampler]:
     """
     n, idx = args  # has to be this way to work in Python 2.7
     center = sampler.center
-    np.random.seed((sampler._seed + idx) % np.iinfo(np.int32).max)
+    if sampler.n_samples == 0:
+        np.random.seed((sampler._seed + idx) % np.iinfo(np.int32).max)
+    else:
+        # Later calls need new random numbers, otherwise all batches are correlated
+        np.random.seed([sampler._seed, sampler.n_samples % 2**32, idx])
     pi = np.random.randint(sampler.n_warmup)
 
     prev = sampler.warmup[pi, :]

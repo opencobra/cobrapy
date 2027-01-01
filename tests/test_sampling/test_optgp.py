@@ -47,6 +47,35 @@ def test_batch_sampling(optgp: OptGPSampler) -> None:
         assert all(optgp.validate(b) == "v")
 
 
+def _median_correlation(first: np.ndarray, second: np.ndarray) -> float:
+    """Return the median correlation of the fluxes that vary in both samples."""
+    variable = (first.std(axis=0) > 1e-3) & (second.std(axis=0) > 1e-3)
+    return np.median(
+        [np.corrcoef(first[:, i], second[:, i])[0, 1] for i in np.where(variable)[0]]
+    )
+
+
+def test_batches_are_not_correlated(model: "Model") -> None:
+    """Test that consecutive batches do not reuse the same random numbers."""
+    sampler = OptGPSampler(model, processes=1, thinning=10, seed=42)
+    first, second = (b.to_numpy() for b in sampler.batch(100, 2))
+    assert abs(_median_correlation(first, second)) < 0.5
+
+    # also not those of a sampler with another seed
+    other = OptGPSampler(model, processes=1, thinning=10, seed=142)
+    assert abs(_median_correlation(other.sample(100).to_numpy(), second)) < 0.5
+
+
+def test_batches_are_reproducible(model: "Model") -> None:
+    """Test that the seed fixes all batches."""
+    runs = [
+        list(OptGPSampler(model, processes=1, thinning=1, seed=42).batch(5, 3))
+        for _ in range(2)
+    ]
+    for one, two in zip(*runs):
+        assert np.allclose(one, two)
+
+
 def test_variables_samples(achr: "ACHRSampler", optgp: OptGPSampler) -> None:
     """Test variable samples."""
     vnames = np.array([v.name for v in achr.model.variables])
