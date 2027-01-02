@@ -145,6 +145,10 @@
     },
     "annotation": {
       "type": "object"
+    },
+    "objective_direction": {
+      "type": "string",
+      "enum": ["max", "min"]
     }
   },
   "required": [

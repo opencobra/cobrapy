@@ -57,13 +57,20 @@ _OPTIONAL_GENE_ATTRIBUTES = {
     "annotation": {},
 }
 
-_ORDERED_OPTIONAL_MODEL_KEYS = ["name", "compartments", "notes", "annotation"]
+_ORDERED_OPTIONAL_MODEL_KEYS = [
+    "name",
+    "compartments",
+    "notes",
+    "annotation",
+    "objective_direction",
+]
 _OPTIONAL_MODEL_ATTRIBUTES = {
     "name": None,
     #  "description": None, should not actually be included
     "compartments": [],
     "notes": {},
     "annotation": {},
+    "objective_direction": "max",
 }
 
 
@@ -413,6 +420,13 @@ def model_from_dict(obj: Dict) -> Model:
     }
     set_objective(model, coefficients)
     for k, v in obj.items():
-        if k in {"id", "name", "notes", "compartments", "annotation"}:
+        if k in {
+            "id",
+            "name",
+            "notes",
+            "compartments",
+            "annotation",
+            "objective_direction",
+        }:
             setattr(model, k, v)
     return model
