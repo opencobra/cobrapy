@@ -19,6 +19,13 @@ def test_metabolite_formula() -> None:
     assert met.formula_weight == 18.01528
 
 
+def test_formula_weight_unparsable_formula() -> None:
+    """Test that a formula that cannot be parsed has no formula weight."""
+    met = Metabolite("hydroxide", formula="Fe(OH)3")
+    with pytest.warns(UserWarning, match="parenthesis"):
+        assert met.formula_weight is None
+
+
 def test_formula_element_setting(model: "Model") -> None:
     """Test that formula and elements set each other when one is set."""
     met = model.metabolites[1]
